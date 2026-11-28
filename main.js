@@ -41,8 +41,9 @@ async function loadStates(handle) {
         let file=await h.getFile();
         let array=new Uint8Array(await file.arrayBuffer());
         let state=parser.parseText(array).state;
-        state.provinces.forEach((p)=>provinceOwnershipMap.set(String(p), String(state.id)));
-        stateOwnershipMap.set(String(state.id), state.history.owner);
+        if (!state) continue;
+        if (state.provinces) state.provinces.forEach((p)=>provinceOwnershipMap.set(String(p), String(state.id)));
+        if (state.history.owner) stateOwnershipMap.set(String(state.id), state.history.owner);
         stateCount++;
     };
     console.log("Finished loading states");
