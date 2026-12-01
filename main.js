@@ -1,4 +1,3 @@
-let stateCount=0;
 let provinceOwnershipMap=new Map();
 let stateOwnershipMap=new Map();
 let provinceColorMap=new Map();
@@ -34,7 +33,6 @@ async function loadProvincesImg() {
 async function loadStates() {
     console.log("Loading states");
     let handle=await traverse(rootDir, "history/states");
-    stateCount=0;
     provinceOwnershipMap=new Map();
     stateOwnershipMap=new Map();
     let parser=await jomini.Jomini.initialize();
@@ -45,7 +43,6 @@ async function loadStates() {
         if (!state) continue;
         if (state.provinces) state.provinces.forEach((p)=>provinceOwnershipMap.set(String(p), String(state.id)));
         if (state.history.owner) stateOwnershipMap.set(String(state.id), state.history.owner);
-        stateCount++;
     };
     console.log("Finished loading states");
 };
@@ -113,7 +110,7 @@ function drawMapCanvas() {
     mapCanvas.height=mapHeight;
     mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
     let newPixels=new Array();
-    let last="[0, 0, 0]";
+    let last="";
     for (let p of provincesBitmap) {
         if (newPixels.length&&JSON.stringify(p)==last) {
             newPixels.push(...newPixels.slice(-4));
@@ -131,5 +128,5 @@ function drawMapCanvas() {
     };
     mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
     mapCtx.putImageData(new ImageData(new Uint8ClampedArray(newPixels), mapCanvas.width, mapCanvas.height), 0, 0);
-    console.log(`Finished drawing map canvas in ${performance.now()-s}`);
+    console.log(`Finished drawing map canvas in ${Math.ceil(performance.now()-s)}ms`);
 };
