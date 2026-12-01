@@ -2,7 +2,6 @@ let stateCount=0;
 let provinceOwnershipMap=new Map();
 let stateOwnershipMap=new Map();
 let provinceColorMap=new Map();
-let countryLocMap=new Map();
 let countryColorsMap=new Map();
 let mapWidth=0;
 let mapHeight=0;
@@ -14,7 +13,6 @@ let rootDir;
 directorySelect.addEventListener("click", async(e)=>{
     rootDir=await showDirectoryPicker();
     await loadStates();
-    await loadCountryLoc();
     await loadColorsTxt();
     await loadCommonColors();
     await loadProvincesImg();
@@ -51,18 +49,6 @@ async function loadStates() {
     };
     console.log("Finished loading states");
 };
-async function loadCountryLoc() {
-    console.log("Loading country localisation");
-    let handle=await traverse(rootDir, "localisation/english/countries_l_english.yml");
-    countryLocMap=new Map();
-    let file=await handle.getFile();
-    let text=await file.text();
-    let loc=YAML.eval(text)["l_english"];
-    _.toPairs(loc).forEach((i)=>{
-        if (i[0].length==7&&i[0].slice(-4)=="_DEF") countryLocMap.set(i[0].slice(0, 3), i[1]);
-    });
-    console.log("Finished loading country localisation");
-};
 async function loadColorsTxt() {
     console.log("Loading colors.txt");
     let handle=await traverse(rootDir, "common/countries/colors.txt");
@@ -85,7 +71,12 @@ async function loadCommonColors() {
             if (s.length!=2||s[0]?.length!=3) continue;
             let f=s[1].slice(s[1].indexOf("\"")+1, s[1].lastIndexOf("\""));
             if (!countryColorsMap.has(s[0])) {
-                let tagHandle=await traverse(rootDir, `common/${f}`);
+                let tagHandle;
+                try {
+                    tagHandle=await traverse(rootDir, `common/${f}`);
+                } catch(e) {
+                    continue;
+                };
                 let tagFile=await tagHandle.getFile();
                 let tagData=new Uint8Array(await tagFile.arrayBuffer());
                 countryColorsMap.set(s[0], parser.parseText(tagData)?.color||{rgb: [0, 0, 0]});
